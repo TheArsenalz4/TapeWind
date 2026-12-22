@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Carrete",
+  "productName": "Tapewind",
   "version": "0.1.0",
-  "identifier": "io.github.thearsenalz4.carrete",
+  "identifier": "io.github.thearsenalz4.tapewind",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Carrete",
+        "title": "Tapewind",
         "width": 800,
         "height": 780,
         "minWidth": 480,

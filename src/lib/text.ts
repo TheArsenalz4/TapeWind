@@ -40,7 +40,7 @@ const ERRORS: Record<Exclude<EngineError['kind'], 'cancelled'>, string> = {
   private: 'Este video es privado. Prueba con otro link',
   unavailable: 'Este video ya no está disponible. Prueba con otro link',
   ageRestricted:
-    'YouTube pide iniciar sesión para ver este video y Carrete no puede hacerlo. Prueba con otro link',
+    'YouTube pide iniciar sesión para ver este video y Tapewind no puede hacerlo. Prueba con otro link',
   regionBlocked: 'Este video no se puede ver en tu país. Prueba con otro link',
   live: 'Este video se está transmitiendo en vivo. Vuelve a intentar cuando termine',
   offline: 'No hay conexión. Revisa tu internet y vuelve a intentar',

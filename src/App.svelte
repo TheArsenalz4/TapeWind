@@ -138,7 +138,7 @@
 <main>
   <header>
     <Reel spinning={status === 'downloading'} />
-    <h1>Carrete</h1>
+    <h1>Tapewind</h1>
   </header>
 
   <form onsubmit={search}>
