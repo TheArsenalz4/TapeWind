@@ -14,5 +14,5 @@ pub use error::Error;
 pub use formats::{Analysis, AudioOption, VideoOption};
 pub use link::VideoId;
 pub use process::CancelToken;
-pub use update::{Update, install_yt_dlp, update};
+pub use update::{Update, install_yt_dlp, update, warm_up};
 pub use ytdlp::{Tools, analyze};
