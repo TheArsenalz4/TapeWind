@@ -1,6 +1,7 @@
 // Builds the installer. Rust writes the paths of the source files inside the program, and
 // they include the name of whoever compiles it, so they are replaced with neutral ones.
 import { spawnSync } from 'node:child_process'
+import { rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,6 +26,12 @@ const run = (args) => {
     env: { ...process.env, CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') },
   })
   if (status !== 0) process.exit(status ?? 1)
+}
+
+// Tauri copies the bundled files here. Some antivirus programs do not let a new program
+// overwrite files in the Documents folder, but they let it create them
+for (const copy of ['binaries', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt']) {
+  rmSync(path.join(root, 'src-tauri', 'target', 'release', copy), { recursive: true, force: true })
 }
 
 run(['scripts/third-party-licenses.mjs'])
