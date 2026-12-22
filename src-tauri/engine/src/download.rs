@@ -9,9 +9,9 @@ use std::time::{Duration, SystemTime};
 use std::{fs, process, thread};
 
 // yt-dlp starts its lines with these, so they cannot be confused with other messages
-const PROGRESS: &str = "CARRETE ";
-const STEP: &str = "CARRETE_PP ";
-const SAVED: &str = "CARRETE_FILE ";
+const PROGRESS: &str = "TAPEWIND ";
+const STEP: &str = "TAPEWIND_PP ";
+const SAVED: &str = "TAPEWIND_FILE ";
 
 /// What to save.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -265,7 +265,7 @@ impl Tracker {
     }
 }
 
-const TEMP_PREFIX: &str = ".carrete-";
+const TEMP_PREFIX: &str = ".tapewind-";
 
 /// A new folder that is deleted with everything inside when it goes out of scope.
 #[derive(Debug)]
@@ -360,7 +360,7 @@ mod tests {
         let mut tracker = Tracker::new(Some(110));
         let mut seen = vec![];
         for (file, bytes) in [("v", 0), ("v", 60), ("v", 100), ("a", 5), ("a", 12)] {
-            let line = format!(r#"CARRETE {{"filename":"{file}","downloaded_bytes":{bytes}}}"#);
+            let line = format!(r#"TAPEWIND {{"filename":"{file}","downloaded_bytes":{bytes}}}"#);
             let Progress::Downloading { downloaded, total } =
                 tracker.update(parse(&line, PROGRESS).unwrap())
             else {
@@ -377,11 +377,11 @@ mod tests {
     #[test]
     fn deletes_leftovers_only_if_they_are_ours() {
         let parent = TempDir::new_in(&std::env::temp_dir()).unwrap();
-        let ours = parent.0.join(".carrete-1-2");
+        let ours = parent.0.join(".tapewind-1-2");
         let other = parent.0.join("Fotos");
         fs::create_dir_all(ours.join("inside")).unwrap();
         fs::create_dir(&other).unwrap();
-        for path in [&ours, &other, &parent.0.join(".carrete-missing")] {
+        for path in [&ours, &other, &parent.0.join(".tapewind-missing")] {
             drop(TempDir::leftover(path.clone()));
         }
         assert!(!ours.exists());
@@ -390,7 +390,7 @@ mod tests {
 
     #[test]
     fn explains_when_the_folder_is_gone() {
-        let missing = std::env::temp_dir().join("carrete-does-not-exist");
+        let missing = std::env::temp_dir().join("tapewind-does-not-exist");
         assert_eq!(TempDir::new_in(&missing).unwrap_err(), Error::CannotWrite);
     }
 

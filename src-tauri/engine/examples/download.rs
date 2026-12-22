@@ -1,12 +1,12 @@
 //! Try a download from a terminal. FOLDER must exist. The last value cancels after some seconds:
-//! cargo run -p carrete-engine --example download -- LINK 1080|mp3|m4a FOLDER [SECONDS]
+//! cargo run -p tapewind-engine --example download -- LINK 1080|mp3|m4a FOLDER [SECONDS]
 
-use carrete_engine::{
-    CancelToken, Choice, Error, Progress, TempDir, Tools, VideoId, analyze, download,
-};
 use std::path::Path;
 use std::thread;
 use std::time::Duration;
+use tapewind_engine::{
+    CancelToken, Choice, Error, Progress, TempDir, Tools, VideoId, analyze, download,
+};
 
 fn main() -> Result<(), Error> {
     let args: Vec<String> = std::env::args().skip(1).collect();

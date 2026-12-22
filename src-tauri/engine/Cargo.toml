@@ -1,5 +1,5 @@
 [package]
-name = "carrete-engine"
+name = "tapewind-engine"
 version = "0.1.0"
 description = "Runs yt-dlp and understands its answers. Knows nothing about the window"
 edition = "2024"

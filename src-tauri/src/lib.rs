@@ -1,9 +1,9 @@
 mod commands;
 mod settings;
 
-use carrete_engine::{Tools, install_yt_dlp};
 use commands::Engine;
 use std::path::Path;
+use tapewind_engine::{Tools, install_yt_dlp};
 use tauri::{Manager, RunEvent};
 
 pub fn run() {
@@ -47,7 +47,7 @@ pub fn run() {
             commands::open_folder,
         ])
         .build(tauri::generate_context!())
-        .expect("error while starting Carrete")
+        .expect("error while starting Tapewind")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 app.state::<Engine>().shut_down();

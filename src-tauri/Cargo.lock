@@ -381,30 +381,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "carrete"
-version = "0.1.0"
-dependencies = [
- "carrete-engine",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
-]
-
-[[package]]
-name = "carrete-engine"
-version = "0.1.0"
-dependencies = [
- "process-wrap",
- "serde",
- "serde_json",
- "url",
-]
-
-[[package]]
 name = "cc"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3116,6 +3092,30 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "tapewind"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tapewind-engine",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+]
+
+[[package]]
+name = "tapewind-engine"
+version = "0.1.0"
+dependencies = [
+ "process-wrap",
+ "serde",
+ "serde_json",
+ "url",
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 //! Try the engine from a terminal:
-//! cargo run -p carrete-engine --example analyze -- https://youtu.be/aqz-KE-bpKQ
+//! cargo run -p tapewind-engine --example analyze -- https://youtu.be/aqz-KE-bpKQ
 
-use carrete_engine::{Error, Tools, VideoId, analyze};
 use std::path::Path;
+use tapewind_engine::{Error, Tools, VideoId, analyze};
 
 fn main() -> Result<(), Error> {
     let link = std::env::args().nth(1).unwrap_or_default();

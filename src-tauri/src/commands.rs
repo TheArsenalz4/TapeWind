@@ -2,14 +2,14 @@
 //! a link and a choice, so it cannot run anything else.
 
 use crate::settings::Settings;
-use carrete_engine::{
-    Analysis, CancelToken, Choice, Error, Progress, Saved, TempDir, Tools, Update, VideoId,
-};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
+use tapewind_engine::{
+    Analysis, CancelToken, Choice, Error, Progress, Saved, TempDir, Tools, Update, VideoId,
+};
 use tauri::async_runtime::spawn_blocking;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
@@ -122,7 +122,7 @@ fn unexpected(detail: impl ToString) -> Error {
 pub async fn analyze(link: String, engine: State<'_, Engine>) -> Result<Analysis, Error> {
     let video = VideoId::from_link(&link).ok_or(Error::InvalidLink)?;
     let tools = engine.tools.clone();
-    let analysis = spawn_blocking(move || carrete_engine::analyze(&tools, &video))
+    let analysis = spawn_blocking(move || tapewind_engine::analyze(&tools, &video))
         .await
         .map_err(unexpected)??;
     engine.session().analysis = Some(analysis.clone());
@@ -158,7 +158,7 @@ pub async fn download(
 
     spawn_blocking(move || {
         let engine = app.state::<Engine>();
-        let result = carrete_engine::download(
+        let result = tapewind_engine::download(
             &engine.tools,
             &analysis,
             choice,
@@ -230,7 +230,7 @@ pub async fn update_engine(app: AppHandle) -> Result<Update, Error> {
     }
     spawn_blocking(move || {
         let engine = app.state::<Engine>();
-        let result = carrete_engine::update(&engine.tools);
+        let result = tapewind_engine::update(&engine.tools);
         engine.session().updating = false;
         result
     })
