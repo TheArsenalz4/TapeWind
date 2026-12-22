@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Option } from './options'
-  import { formatSize } from './text'
+  import { t } from './language.svelte'
 
   interface Props {
     option: Option
@@ -13,7 +13,7 @@
 <label class={{ disabled }}>
   <input type="radio" name="option" value={option.id} bind:group={selected} {disabled} />
   <span class="name">{option.label}</span>
-  <span class="size">{formatSize(option.size)}</span>
+  <span class="size">{t().size(option.size)}</span>
 </label>
 
 <style>

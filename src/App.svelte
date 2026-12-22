@@ -5,8 +5,10 @@
     cancel,
     chooseFolder,
     currentFolder,
+    currentTheme,
     download,
     openFolder,
+    setTheme,
     toEngineError,
     updateEngine,
     type Analysis,
@@ -14,12 +16,14 @@
     type Folder,
     type Progress,
     type Saved,
+    type Theme,
+    type Update,
   } from './lib/engine'
   import Cassette from './lib/Cassette.svelte'
+  import { changeLanguage, getLanguage, t } from './lib/language.svelte'
   import { defaultOption, mayNotPlay, toOptions } from './lib/options'
+  import Picker from './lib/Picker.svelte'
   import Quality from './lib/Quality.svelte'
-  import ThemePicker from './lib/ThemePicker.svelte'
-  import { errorText, folderName, formatSize, progressText, updateText } from './lib/text'
 
   let link = $state('')
   let status = $state<'idle' | 'searching' | 'ready' | 'downloading' | 'done'>('idle')
@@ -32,7 +36,8 @@
   let folder = $state.raw<Folder | null>(null)
   let updating = $state(false)
   /** The result of the last update */
-  let notice = $state('')
+  let updated = $state.raw<Update | null>(null)
+  let theme = $state<Theme>()
 
   let linkField = $state<HTMLInputElement>()
   let mainButton = $state<HTMLButtonElement>()
@@ -53,22 +58,23 @@
   /** The big text between the reels */
   const reading = $derived.by(() => {
     if (!option) return ''
-    if (status === 'done') return 'Listo'
-    if (status !== 'downloading') return formatSize(option.size)
+    if (status === 'done') return t().done
+    if (status !== 'downloading') return t().size(option.size)
     if (progress?.stage === 'downloading' && progress.total === null) {
-      return formatSize(progress.downloaded)
+      return t().size(progress.downloaded)
     }
     return `${Math.floor((fraction ?? 0) * 100)} %`
   })
 
   currentFolder().then((current) => (folder = current))
+  currentTheme().then((current) => (theme = current))
 
   async function search(event?: Event) {
     event?.preventDefault()
     if (busy) return
     status = 'searching'
     error = null
-    notice = ''
+    updated = null
     saved = null
     video = null
     try {
@@ -93,7 +99,7 @@
     status = 'downloading'
     progress = null
     error = null
-    notice = ''
+    updated = null
     saved = null
     cancelling = false
     // The button that had the focus disappears, so the keyboard continues on its replacement
@@ -128,7 +134,7 @@
 
   const changeFolder = () =>
     attempt(async () => {
-      folder = await chooseFolder()
+      folder = await chooseFolder(t().chooseFolder)
       // "Saved in" refers to the previous folder
       if (status === 'done') status = 'ready'
     })
@@ -136,9 +142,9 @@
   async function update() {
     if (busy) return
     updating = true
-    notice = ''
+    updated = null
     await attempt(async () => {
-      notice = updateText(await updateEngine())
+      updated = await updateEngine()
     })
     updating = false
     // The button was in the error message, which is gone
@@ -149,18 +155,18 @@
 
 {#snippet messages()}
   <p role="status">
-    {#if status === 'searching'}Buscando el video{:else if updating}Actualizando el motor{:else}{notice}{/if}
+    {#if status === 'searching'}{t().searching}{:else if updating}{t().updating}{:else if updated}{t().updateResult(updated)}{/if}
   </p>
   <div role="alert">
-    {#if error && errorText(error)}
-      <p class="error">{errorText(error)}</p>
+    {#if error && t().errorOf(error)}
+      <p class="error">{t().errorOf(error)}</p>
       <!-- YouTube changes often, and an old yt-dlp can fail in ways we do not recognize -->
       {#if error.kind === 'rejected' || error.kind === 'unexpected'}
-        <button type="button" onclick={update} disabled={busy}>Actualizar motor</button>
+        <button type="button" onclick={update} disabled={busy}>{t().updateEngine}</button>
       {/if}
       {#if error.kind === 'unexpected'}
         <details>
-          <summary>Ver detalle</summary>
+          <summary>{t().details}</summary>
           <pre>{error.detail}</pre>
         </details>
       {/if}
@@ -171,18 +177,37 @@
 <main>
   <header>
     <h1>Tapewind</h1>
-    <ThemePicker />
+    <Picker
+      name="theme"
+      label={t().theme}
+      options={(['system', 'light', 'dark'] as const).map((id) => ({ id, label: t().themes[id] }))}
+      value={theme}
+      onchange={(next) => {
+        theme = next
+        setTheme(next)
+      }}
+    />
+    <Picker
+      name="language"
+      label={t().language}
+      options={[
+        { id: 'es', label: 'ES', title: 'Español' },
+        { id: 'en', label: 'EN', title: 'English' },
+      ]}
+      value={getLanguage()}
+      onchange={changeLanguage}
+    />
   </header>
 
   <form onsubmit={search}>
-    <label class="hidden" for="link">Pega un link de YouTube</label>
+    <label class="hidden" for="link">{t().pasteLink}</label>
     <!-- svelte-ignore a11y_autofocus -->
     <input
       id="link"
       bind:this={linkField}
       type="text"
       inputmode="url"
-      placeholder="Pega un link de YouTube"
+      placeholder={t().pasteLink}
       autocomplete="off"
       spellcheck="false"
       autofocus
@@ -190,7 +215,7 @@
       onpaste={pasted}
       readonly={busy}
     />
-    <button type="submit" disabled={busy || !link.trim()}>Buscar</button>
+    <button type="submit" disabled={busy || !link.trim()}>{t().search}</button>
   </form>
 
   <!-- Messages go next to what caused them: the link, or the download below -->
@@ -207,13 +232,13 @@
   {#if video}
     <div
       role="radiogroup"
-      aria-label="Qué descargar"
+      aria-label={t().whatToDownload}
       onchange={() => {
         // The result on screen belongs to the previous choice
         if (status === 'done') status = 'ready'
       }}
     >
-      {#each [{ name: 'Video MP4', list: options.videos }, { name: 'Solo audio', list: options.audios }] as group (group.name)}
+      {#each [{ name: t().video, list: options.videos }, { name: t().audio, list: options.audios }] as group (group.name)}
         {#if group.list.length}
           <h3>{group.name}</h3>
           <div class="grid">
@@ -226,7 +251,7 @@
     </div>
 
     {#if option && mayNotPlay(option.choice)}
-      <p class="note">Puede que QuickTime no lo abra. Usa VLC si no se reproduce</p>
+      <p class="note">{t().mayNotPlay}</p>
     {/if}
   {/if}
 </main>
@@ -238,27 +263,28 @@
     <p
       class="summary"
       role="progressbar"
-      aria-label="Descarga"
+      aria-label={t().progress}
       aria-valuenow={Math.round((fraction ?? 0) * 100)}
-      aria-valuetext={progressText(progress)}
+      aria-valuetext={t().progressOf(progress)}
     >
-      {cancelling ? 'Cancelando' : progressText(progress)}
+      {cancelling ? t().cancelling : t().progressOf(progress)}
     </p>
     <button type="button" bind:this={cancelButton} onclick={stop} disabled={cancelling}>
-      Cancelar
+      {t().cancel}
     </button>
   {:else}
     <p class="summary" role="status">
       {#if status === 'done' && saved}
         <span title={saved.path}>
-          {saved.alreadyExisted ? 'Ese archivo ya estaba en' : 'Guardado en'}
-          {folderName(folder)}
+          {saved.alreadyExisted
+            ? t().alreadyIn(t().folderName(folder))
+            : t().savedIn(t().folderName(folder))}
         </span>
       {:else}
-        <span title={folder?.path}>Se guarda en {folderName(folder)}</span>
+        <span title={folder?.path}>{t().savesIn(t().folderName(folder))}</span>
       {/if}
       <button type="button" class="quiet" onclick={changeFolder} disabled={busy}>
-        Cambiar carpeta
+        {t().changeFolder}
       </button>
     </p>
     <button
@@ -268,7 +294,7 @@
       onclick={start}
       disabled={!option || busy}
     >
-      Descargar {option?.label ?? ''}
+      {t().download(option?.label ?? '')}
     </button>
     {#if status === 'done'}
       <button
@@ -277,7 +303,7 @@
         bind:this={folderButton}
         onclick={() => attempt(openFolder)}
       >
-        Abrir carpeta
+        {t().openFolder}
       </button>
     {/if}
   {/if}
@@ -295,11 +321,12 @@
   header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.75rem;
     margin-bottom: 0.75rem;
   }
 
   h1 {
+    margin-right: auto;
     font-size: 1.4rem;
     line-height: 1;
   }

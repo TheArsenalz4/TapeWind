@@ -3,6 +3,7 @@
   import type { Analysis } from './engine'
   import { reelRadius } from './options'
   import { formatDuration } from './text'
+  import { t } from './language.svelte'
 
   interface Props {
     video: Analysis | null
@@ -42,7 +43,7 @@
 {/snippet}
 
 <div class="cassette">
-  <section class="label" aria-label="Video encontrado">
+  <section class="label" aria-label={t().videoFound}>
     {#if video}
       {#if video.thumbnail}<img src={video.thumbnail} alt="" />{/if}
       <div>
@@ -50,7 +51,7 @@
         {#if video.duration}<p>{formatDuration(video.duration)}</p>{/if}
       </div>
     {:else}
-      <p>Aquí aparecerá tu video</p>
+      <p>{t().noVideo}</p>
     {/if}
   </section>
 

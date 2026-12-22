@@ -66,13 +66,18 @@ export const cancel = () => invoke<void>('cancel')
 export const currentFolder = () => invoke<Folder>('current_folder')
 
 /** Shows the dialog of the system. Returns the same folder if it was closed. */
-export const chooseFolder = () => invoke<Folder>('choose_folder')
+export const chooseFolder = (title: string) => invoke<Folder>('choose_folder', { title })
 
 export type Theme = 'system' | 'light' | 'dark'
 
 export const currentTheme = () => invoke<Theme>('current_theme')
 
 export const setTheme = (theme: Theme) => invoke<void>('set_theme', { theme })
+
+/** Null until the person chooses one. */
+export const currentLanguage = () => invoke<'es' | 'en' | null>('current_language')
+
+export const setLanguage = (language: 'es' | 'en') => invoke<void>('set_language', { language })
 
 export const updateEngine = () => invoke<Update>('update_engine')
 

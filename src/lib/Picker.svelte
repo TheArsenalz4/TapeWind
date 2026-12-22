@@ -1,21 +1,26 @@
-<script lang="ts">
-  import { currentTheme, setTheme, type Theme } from './engine'
-
-  const THEMES: { id: Theme; label: string }[] = [
-    { id: 'system', label: 'Automático' },
-    { id: 'light', label: 'Claro' },
-    { id: 'dark', label: 'Oscuro' },
-  ]
-
-  let theme = $state<Theme>()
-  currentTheme().then((current) => (theme = current))
+<script lang="ts" generics="Id extends string">
+  interface Props {
+    name: string
+    label: string
+    options: { id: Id; label: string; title?: string }[]
+    value: Id | undefined
+    onchange: (id: Id) => void
+  }
+  let { name, label, options, value, onchange }: Props = $props()
 </script>
 
-<div class="picker" role="radiogroup" aria-label="Tema">
-  {#each THEMES as { id, label } (id)}
-    <label>
-      <input type="radio" name="theme" value={id} bind:group={theme} onchange={() => setTheme(id)} />
-      {label}
+<div class="picker" role="radiogroup" aria-label={label}>
+  {#each options as option (option.id)}
+    <label title={option.title}>
+      <input
+        type="radio"
+        {name}
+        value={option.id}
+        checked={option.id === value}
+        aria-label={option.title}
+        onchange={() => onchange(option.id)}
+      />
+      {option.label}
     </label>
   {/each}
 </div>
@@ -52,5 +57,11 @@
     position: absolute;
     opacity: 0;
     pointer-events: none;
+  }
+
+  @media (max-width: 560px) {
+    label {
+      padding-inline: 0.5rem;
+    }
   }
 </style>
