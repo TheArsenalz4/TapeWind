@@ -18,6 +18,7 @@
   import Cassette from './lib/Cassette.svelte'
   import { defaultOption, mayNotPlay, toOptions } from './lib/options'
   import Quality from './lib/Quality.svelte'
+  import ThemePicker from './lib/ThemePicker.svelte'
   import { errorText, folderName, formatSize, progressText, updateText } from './lib/text'
 
   let link = $state('')
@@ -168,7 +169,10 @@
 {/snippet}
 
 <main>
-  <h1>Tapewind</h1>
+  <header>
+    <h1>Tapewind</h1>
+    <ThemePicker />
+  </header>
 
   <form onsubmit={search}>
     <label class="hidden" for="link">Pega un link de YouTube</label>
@@ -288,8 +292,14 @@
     padding: 1.5rem 2rem;
   }
 
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
   h1 {
-    margin-bottom: 1.1rem;
     font-size: 1.4rem;
     line-height: 1;
   }
@@ -392,8 +402,8 @@
       padding: 1rem 1.25rem;
     }
 
-    h1 {
-      margin-bottom: 0.75rem;
+    header {
+      margin-bottom: 0.5rem;
     }
 
     footer {
