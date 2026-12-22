@@ -1,0 +1,16 @@
+[package]
+name = "carrete"
+version = "0.1.0"
+description = "Desktop app to download a YouTube video or just its audio"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[lib]
+name = "carrete_lib"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }

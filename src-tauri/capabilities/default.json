@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the main window can do. Add only what it needs",
+  "windows": ["main"],
+  "permissions": []
+}
