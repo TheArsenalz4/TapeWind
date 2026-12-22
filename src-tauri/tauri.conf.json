@@ -14,13 +14,13 @@
       {
         "title": "Carrete",
         "width": 800,
-        "height": 640,
+        "height": 780,
         "minWidth": 480,
         "minHeight": 520
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' https://i.ytimg.com; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
