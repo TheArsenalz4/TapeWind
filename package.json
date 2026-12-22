@@ -10,7 +10,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "tauri": "tauri",
     "binaries": "node scripts/fetch-binaries.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs src/lib/*.test.ts"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -21,5 +21,9 @@
     "svelte-check": "^4.8.1",
     "typescript": "~6.0.3",
     "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@fontsource/familjen-grotesk": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0"
   }
 }
