@@ -1,13 +1,32 @@
 # Carrete
 
-App de escritorio para descargar un video de YouTube en MP4, eligiendo la calidad, o solo su audio en MP3 o M4A.
+A desktop app that downloads a YouTube video as MP4, in the quality you choose, or just its audio as MP3 or M4A.
 
-Es de uso personal, para videos propios, con licencia libre o con permiso.
+*Carrete* is Spanish for "reel". The interface is inspired by cassette tapes: each quality is a strip of tape, and the longer the strip, the bigger the file. During a download, the chosen strip empties and fills up again as the progress bar.
 
-## Estado
+## Status
 
-En preparación: todavía no hay una versión para usar. Primero será para Windows y después para Mac.
+In development. There is no usable version yet. Windows comes first, then macOS.
 
-## Tecnologías
+## Planned features
 
-Tauri 2 (Rust), Svelte 5 con TypeScript, yt-dlp, Deno y FFmpeg.
+- Paste a link and see only the qualities that video actually has, up to 4K
+- Save the video as MP4, or only the audio as MP3 or M4A
+- See the approximate file size before downloading
+- Follow real progress and cancel at any time, with no leftover files
+- Choose the download folder and have it remembered
+- Update the download engine from the app when YouTube changes
+- Use the whole app with the keyboard
+
+The interface is in Spanish.
+
+## How it works
+
+The interface never runs programs itself. It calls a small set of Rust commands, and Rust runs the tools and reports progress back.
+
+| Part | Technology |
+|---|---|
+| App shell | Tauri 2 (Rust) |
+| Interface | Svelte 5, TypeScript and Vite |
+| Downloads | yt-dlp, with Deno for YouTube's JavaScript |
+| Merging and converting | FFmpeg |
