@@ -1,0 +1,62 @@
+use crate::{Analysis, Error, VideoId};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+/// Where the programs are.
+#[derive(Debug, Clone)]
+pub struct Tools {
+    pub yt_dlp: PathBuf,
+    pub deno: PathBuf,
+    pub ffmpeg_dir: PathBuf,
+}
+
+impl Tools {
+    /// The layout that `npm run binaries` creates.
+    pub fn in_dir(dir: &Path) -> Self {
+        Self {
+            yt_dlp: dir.join(format!("yt-dlp{}", std::env::consts::EXE_SUFFIX)),
+            deno: dir.join(format!("deno{}", std::env::consts::EXE_SUFFIX)),
+            ffmpeg_dir: dir.join("ffmpeg"),
+        }
+    }
+
+    /// yt-dlp with the options every run needs.
+    fn command(&self) -> Command {
+        let mut command = Command::new(&self.yt_dlp);
+        command
+            .args(["--ignore-config", "--no-playlist", "--windows-filenames"])
+            .args(["--encoding", "utf-8"])
+            .arg("--js-runtimes")
+            .arg(format!("deno:{}", self.deno.display()))
+            .arg("--ffmpeg-location")
+            .arg(&self.ffmpeg_dir)
+            .stdin(Stdio::null());
+
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+            // Trust the certificates of Windows instead of the list inside yt-dlp. Some
+            // antivirus programs inspect HTTPS with their own. Verification stays on.
+            command.args(["--compat-options", "no-certifi"]);
+        }
+        command
+    }
+}
+
+/// Gets the title and the available qualities of a video, without downloading it.
+/// Blocks until yt-dlp finishes, so do not call it from the interface thread.
+pub fn analyze(tools: &Tools, video: &VideoId) -> Result<Analysis, Error> {
+    // output() reads stdout and stderr at the same time, so neither can fill up and block
+    let output = tools
+        .command()
+        .args(["-J", "--", &video.watch_url()])
+        .output()
+        .map_err(|error| Error::unexpected(format!("{}: {error}", tools.yt_dlp.display())))?;
+
+    if !output.status.success() {
+        return Err(Error::from_stderr(&String::from_utf8_lossy(&output.stderr)));
+    }
+    Analysis::from_json(&output.stdout)
+}
