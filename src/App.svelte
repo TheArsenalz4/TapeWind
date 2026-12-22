@@ -33,6 +33,7 @@
   /** The result of the last update */
   let notice = $state('')
 
+  let linkField = $state<HTMLInputElement>()
   let mainButton = $state<HTMLButtonElement>()
   let cancelButton = $state<HTMLButtonElement>()
   let folderButton = $state<HTMLButtonElement>()
@@ -128,6 +129,9 @@
       notice = updateText(await updateEngine())
     })
     updating = false
+    // The button was in the error message, which is gone
+    await tick()
+    ;(mainButton ?? linkField)?.focus()
   }
 </script>
 
@@ -135,7 +139,6 @@
   <header>
     <Reel spinning={status === 'downloading'} />
     <h1>Carrete</h1>
-    <button type="button" class="quiet" onclick={update} disabled={busy}>Actualizar motor</button>
   </header>
 
   <form onsubmit={search}>
@@ -144,6 +147,7 @@
       <!-- svelte-ignore a11y_autofocus -->
       <input
         id="link"
+        bind:this={linkField}
         type="text"
         inputmode="url"
         autocomplete="off"
@@ -239,9 +243,11 @@
   <div role="alert">
     {#if error && errorText(error)}
       <p class="error">{errorText(error)}</p>
-      {#if error.kind === 'rejected'}
+      <!-- YouTube changes often, and an old yt-dlp can fail in ways we do not recognize -->
+      {#if error.kind === 'rejected' || error.kind === 'unexpected'}
         <button type="button" onclick={update} disabled={busy}>Actualizar motor</button>
-      {:else if error.kind === 'unexpected'}
+      {/if}
+      {#if error.kind === 'unexpected'}
         <details>
           <summary>Ver detalle</summary>
           <pre>{error.detail}</pre>
@@ -262,10 +268,6 @@
     align-items: center;
     gap: 0.6rem;
     margin-bottom: 1.25rem;
-  }
-
-  header button {
-    margin-left: auto;
   }
 
   [role='alert'] button {
