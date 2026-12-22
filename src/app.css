@@ -1,14 +1,43 @@
+/* Soft backgrounds instead of pure white or black. Text contrast is over 5 in both themes */
 :root {
-  --case: #d9e2ea;
-  --ink: #1c2550;
-  --tape: #5a2f1e;
-  --tape-idle: #b79f93;
-  --label: #f2b92b;
-  --white: #ffffff;
+  color-scheme: light dark;
+
+  --background: #e8eef0;
+  --surface: #f8fafa;
+  --ink: #15313d;
+  --ink-soft: #48626e;
+  --line: #6f8791;
+  --accent: #0e5468;
+  --on-accent: #f8fafa;
+  --error: #9c2f2a;
+
+  --case: #0e5468;
+  --window: #d3e0e4;
+  --hub: #f8fafa;
+  --tape: #4a3229;
+  --stripe: #edbe55;
 
   color: var(--ink);
-  background: var(--case);
+  background: var(--background);
   font: 400 1rem/1.4 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14232b;
+    --surface: #1d303a;
+    --ink: #e2ebee;
+    --ink-soft: #a6bac3;
+    --line: #718b97;
+    --accent: #86c5d4;
+    --on-accent: #0d2730;
+    --error: #f0a39b;
+
+    --case: #2b5766;
+    --window: #10191f;
+    --hub: #e2ebee;
+    --tape: #b98d76;
+  }
 }
 
 body,
@@ -25,54 +54,62 @@ h3 {
   font-weight: 500;
 }
 
-h1 {
-  font-size: 1.6rem;
-}
-
-h2 {
-  font-size: 1.1rem;
-}
-
-h3 {
-  font-size: 1rem;
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
 button,
 input {
+  box-sizing: border-box;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
   font: inherit;
-  color: inherit;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
-  padding: 0.5rem 0.9rem;
 }
 
 input {
-  background: var(--white);
+  padding: 0 1rem;
+  border-color: var(--line);
+  background: var(--surface);
+  color: inherit;
+}
+
+input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
 }
 
 button {
   background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 button.main {
-  background: var(--label);
-  font-weight: 500;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 button.quiet {
-  border: 0;
+  min-height: 0;
   padding: 0.25rem 0;
+  border: 0;
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

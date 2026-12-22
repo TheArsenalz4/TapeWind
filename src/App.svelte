@@ -15,10 +15,10 @@
     type Progress,
     type Saved,
   } from './lib/engine'
+  import Cassette from './lib/Cassette.svelte'
   import { defaultOption, mayNotPlay, toOptions } from './lib/options'
-  import Reel from './lib/Reel.svelte'
-  import Tape from './lib/Tape.svelte'
-  import { errorText, folderName, formatDuration, progressText, updateText } from './lib/text'
+  import Quality from './lib/Quality.svelte'
+  import { errorText, folderName, formatSize, progressText, updateText } from './lib/text'
 
   let link = $state('')
   let status = $state<'idle' | 'searching' | 'ready' | 'downloading' | 'done'>('idle')
@@ -47,6 +47,18 @@
     if (!progress) return 0
     if (progress.stage !== 'downloading') return 1
     return progress.total ? progress.downloaded / progress.total : 0
+  })
+
+  /** The big text between the reels */
+  const reading = $derived.by(() => {
+    if (!option) return { title: '', subtitle: '' }
+    const size = formatSize(option.size)
+    if (status === 'done') return { title: 'Listo', subtitle: size }
+    if (status !== 'downloading') return { title: size, subtitle: option.label }
+    if (progress?.stage === 'downloading' && progress.total === null) {
+      return { title: formatSize(progress.downloaded), subtitle: '' }
+    }
+    return { title: `${Math.floor((fraction ?? 0) * 100)} %`, subtitle: '' }
   })
 
   currentFolder().then((current) => (folder = current))
@@ -135,111 +147,10 @@
   }
 </script>
 
-<main>
-  <header>
-    <Reel spinning={status === 'downloading'} />
-    <h1>Tapewind</h1>
-  </header>
-
-  <form onsubmit={search}>
-    <label for="link">Pega un link de YouTube</label>
-    <div class="field">
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        id="link"
-        bind:this={linkField}
-        type="text"
-        inputmode="url"
-        autocomplete="off"
-        spellcheck="false"
-        autofocus
-        bind:value={link}
-        onpaste={pasted}
-        readonly={busy}
-      />
-      <button type="submit" disabled={busy || !link.trim()}>Buscar</button>
-    </div>
-  </form>
-
-  <p class="status" role="status">
+{#snippet messages()}
+  <p role="status">
     {#if status === 'searching'}Buscando el video{:else if updating}Actualizando el motor{:else}{notice}{/if}
   </p>
-
-  {#if video}
-    <section class="video" aria-label="Video encontrado">
-      {#if video.thumbnail}<img src={video.thumbnail} alt="" />{/if}
-      <div>
-        <h2>{video.title}</h2>
-        {#if video.duration}<p>{formatDuration(video.duration)}</p>{/if}
-      </div>
-    </section>
-
-    <div role="radiogroup" aria-label="Qué descargar">
-      {#each [{ name: 'Video MP4', list: options.videos }, { name: 'Solo audio', list: options.audios }] as group (group.name)}
-        {#if group.list.length}
-          <h3>{group.name}</h3>
-          {#each group.list as item (item.id)}
-            <Tape
-              option={item}
-              bind:selected
-              disabled={busy}
-              progress={item.id === selected ? fraction : null}
-            />
-          {/each}
-        {/if}
-      {/each}
-    </div>
-
-    {#if option && mayNotPlay(option.choice)}
-      <p class="note">Puede que QuickTime no lo abra. Usa VLC si no se reproduce</p>
-    {/if}
-
-    <footer>
-      {#if status === 'downloading'}
-        <p
-          role="progressbar"
-          aria-label="Descarga"
-          aria-valuenow={Math.round((fraction ?? 0) * 100)}
-          aria-valuetext={progressText(progress)}
-        >
-          {cancelling ? 'Cancelando' : progressText(progress)}
-        </p>
-        <button type="button" bind:this={cancelButton} onclick={stop} disabled={cancelling}>
-          Cancelar
-        </button>
-      {:else}
-        <p>
-          <!-- Once saved, the message below says it -->
-          {#if status !== 'done'}<span title={folder?.path}>Se guarda en {folderName(folder)}</span>{/if}
-          <button type="button" class="quiet" onclick={changeFolder} disabled={busy}>
-            Cambiar carpeta
-          </button>
-        </p>
-        <button
-          type="button"
-          class="main"
-          bind:this={mainButton}
-          onclick={start}
-          disabled={!option || busy}
-        >
-          Descargar {option?.label ?? ''}
-        </button>
-      {/if}
-    </footer>
-  {/if}
-
-  <div role="status" class="result">
-    {#if status === 'done' && saved}
-      <p title={saved.path}>
-        {saved.alreadyExisted ? 'Ese archivo ya estaba en' : 'Guardado en'}
-        {folderName(folder)}
-      </p>
-      <button type="button" bind:this={folderButton} onclick={() => attempt(openFolder)}>
-        Abrir carpeta
-      </button>
-    {/if}
-  </div>
-
   <div role="alert">
     {#if error && errorText(error)}
       <p class="error">{errorText(error)}</p>
@@ -255,81 +166,237 @@
       {/if}
     {/if}
   </div>
+{/snippet}
+
+<main>
+  <h1>Tapewind</h1>
+
+  <form onsubmit={search}>
+    <label class="hidden" for="link">Pega un link de YouTube</label>
+    <!-- svelte-ignore a11y_autofocus -->
+    <input
+      id="link"
+      bind:this={linkField}
+      type="text"
+      inputmode="url"
+      placeholder="Pega un link de YouTube"
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+      bind:value={link}
+      onpaste={pasted}
+      readonly={busy}
+    />
+    <button type="submit" disabled={busy || !link.trim()}>Buscar</button>
+  </form>
+
+  <!-- Messages go next to what caused them: the link, or the download below -->
+  <div class="messages top">{#if !video}{@render messages()}{/if}</div>
+
+  <Cassette
+    {video}
+    tape={option?.length ?? 0}
+    done={status === 'done' ? 1 : (fraction ?? 0)}
+    spinning={status === 'downloading'}
+    {...reading}
+  />
+
+  {#if video}
+    <div
+      role="radiogroup"
+      aria-label="Qué descargar"
+      onchange={() => {
+        // The result on screen belongs to the previous choice
+        if (status === 'done') status = 'ready'
+      }}
+    >
+      {#each [{ name: 'Video MP4', list: options.videos }, { name: 'Solo audio', list: options.audios }] as group (group.name)}
+        {#if group.list.length}
+          <h3>{group.name}</h3>
+          <div class="grid">
+            {#each group.list as item (item.id)}
+              <Quality option={item} bind:selected disabled={busy} />
+            {/each}
+          </div>
+        {/if}
+      {/each}
+    </div>
+
+    {#if option && mayNotPlay(option.choice)}
+      <p class="note">Puede que QuickTime no lo abra. Usa VLC si no se reproduce</p>
+    {/if}
+  {/if}
 </main>
+
+<footer>
+  {#if video}<div class="messages">{@render messages()}</div>{/if}
+
+  {#if status === 'downloading'}
+    <p
+      class="summary"
+      role="progressbar"
+      aria-label="Descarga"
+      aria-valuenow={Math.round((fraction ?? 0) * 100)}
+      aria-valuetext={progressText(progress)}
+    >
+      {cancelling ? 'Cancelando' : progressText(progress)}
+    </p>
+    <button type="button" bind:this={cancelButton} onclick={stop} disabled={cancelling}>
+      Cancelar
+    </button>
+  {:else}
+    <p class="summary" role="status">
+      {#if status === 'done' && saved}
+        <span title={saved.path}>
+          {saved.alreadyExisted ? 'Ese archivo ya estaba en' : 'Guardado en'}
+          {folderName(folder)}
+        </span>
+      {:else}
+        <span title={folder?.path}>Se guarda en {folderName(folder)}</span>
+      {/if}
+      <button type="button" class="quiet" onclick={changeFolder} disabled={busy}>
+        Cambiar carpeta
+      </button>
+    </p>
+    <button
+      type="button"
+      class={{ main: status !== 'done' }}
+      bind:this={mainButton}
+      onclick={start}
+      disabled={!option || busy}
+    >
+      Descargar {option?.label ?? ''}
+    </button>
+    {#if status === 'done'}
+      <button
+        type="button"
+        class="main"
+        bind:this={folderButton}
+        onclick={() => attempt(openFolder)}
+      >
+        Abrir carpeta
+      </button>
+    {/if}
+  {/if}
+</footer>
 
 <style>
   main {
-    max-width: 44rem;
+    flex: 1;
+    overflow: auto;
     padding: 1.5rem 2rem;
   }
 
-  header {
+  h1 {
+    margin-bottom: 1.1rem;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  form {
     display: flex;
-    align-items: center;
     gap: 0.6rem;
-    margin-bottom: 1.25rem;
   }
 
-  [role='alert'] button {
-    margin-top: 0.75rem;
-  }
-
-  .field {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.4rem;
-  }
-
-  .field input {
+  form input {
     flex: 1;
     min-width: 0;
   }
 
-  .status {
-    margin-top: 0.6rem;
+  .top {
+    margin: 0.6rem 0;
   }
 
-  .video {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 1rem;
+  .top:has(p:not(:empty)) {
+    min-height: 1.4rem;
   }
 
-  .video img {
-    width: 8rem;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    background: var(--tape-idle);
-  }
-
-  h3 {
-    margin: 1rem 0 0.25rem;
-  }
-
-  footer,
-  .result {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: 1rem;
-    font-variant-numeric: tabular-nums;
+  .messages button {
+    margin-top: 0.5rem;
   }
 
   .error {
+    color: var(--error);
     font-weight: 500;
   }
 
-  .error,
-  .note {
-    margin-top: 1rem;
+  details {
+    margin-top: 0.5rem;
   }
 
   pre {
+    max-height: 8rem;
+    margin: 0.25rem 0 0;
+    overflow: auto;
+    font-size: 0.8rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    font-size: 0.8rem;
+  }
+
+  h3 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .note {
+    margin-top: 0.75rem;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--line), transparent 60%);
+    background: var(--surface);
+  }
+
+  footer .messages {
+    flex-basis: 100%;
+  }
+
+  /* Nothing to say: do not leave a gap */
+  footer .messages:not(:has(.error, [role='status']:not(:empty))) {
+    display: contents;
+  }
+
+  .summary {
+    flex: 1;
+    min-width: 11rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .summary span {
+    margin-right: 0.5rem;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 560px), (max-height: 640px) {
+    main {
+      padding: 1rem 1.25rem;
+    }
+
+    h1 {
+      margin-bottom: 0.75rem;
+    }
+
+    footer {
+      padding: 0.75rem 1.25rem;
+    }
   }
 </style>
