@@ -35,4 +35,7 @@ for (const copy of ['binaries', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'THIRD_
 }
 
 run(['scripts/third-party-licenses.mjs'])
-run(['node_modules/@tauri-apps/cli/tauri.js', 'build', '--config', 'src-tauri/tauri.installer.conf.json'])
+// The second file only changes what is different on Mac
+const configs = ['src-tauri/tauri.installer.conf.json']
+if (process.platform === 'darwin') configs.push('src-tauri/tauri.installer.macos.conf.json')
+run(['node_modules/@tauri-apps/cli/tauri.js', 'build', ...configs.flatMap((file) => ['--config', file])])
