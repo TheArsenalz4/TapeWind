@@ -2,7 +2,7 @@
 
 A desktop app that downloads a YouTube video as MP4, in the quality you choose, or just its audio as MP3 or M4A.
 
-The interface is inspired by cassette tapes: each quality is a strip of tape, and the longer the strip, the bigger the file. During a download, the chosen strip empties and fills up again as the progress bar.
+The interface is built around a cassette. The heavier the file, the more tape on the left reel. During a download, the tape winds onto the right reel. Colors follow the light or dark theme of the system.
 
 ## Status
 
