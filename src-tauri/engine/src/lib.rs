@@ -2,7 +2,9 @@
 //! It does not depend on Tauri, so it can be tested without opening a window.
 
 mod error;
+mod formats;
 mod link;
 
 pub use error::Error;
+pub use formats::{Analysis, AudioOption, VideoOption};
 pub use link::VideoId;
