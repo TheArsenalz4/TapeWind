@@ -13,6 +13,13 @@ pub enum Theme {
     Dark,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Language {
+    Es,
+    En,
+}
+
 /// What the app remembers between runs.
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -20,6 +27,8 @@ pub struct Settings {
     /// Where to save. `None` is the Downloads folder of the system
     pub folder: Option<PathBuf>,
     pub theme: Theme,
+    /// `None` until the user chooses one. The interface then follows the system
+    pub language: Option<Language>,
     /// Temp folder of the download in progress. If it is here at startup, the app did
     /// not get to delete it
     pub temp_folder: Option<PathBuf>,

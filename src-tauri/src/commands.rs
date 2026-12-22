@@ -1,7 +1,7 @@
 //! What the interface can ask for. It never sends paths or yt-dlp options, only
 //! a link and a choice, so it cannot run anything else.
 
-use crate::settings::{Settings, Theme};
+use crate::settings::{Language, Settings, Theme};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -219,9 +219,24 @@ pub fn set_theme(theme: Theme, app: AppHandle, engine: State<'_, Engine>) {
     engine.change_settings(&mut session, |settings| settings.theme = theme);
 }
 
+#[tauri::command]
+pub fn current_language(engine: State<'_, Engine>) -> Option<Language> {
+    engine.session().settings.language
+}
+
+#[tauri::command]
+pub fn set_language(language: Language, engine: State<'_, Engine>) {
+    let mut session = engine.session();
+    engine.change_settings(&mut session, |settings| settings.language = Some(language));
+}
+
 /// Shows the folder dialog of the system. Closing it without choosing changes nothing.
 #[tauri::command]
-pub async fn choose_folder(app: AppHandle, window: WebviewWindow) -> Result<Folder, Error> {
+pub async fn choose_folder(
+    title: String,
+    app: AppHandle,
+    window: WebviewWindow,
+) -> Result<Folder, Error> {
     spawn_blocking(move || {
         let engine = app.state::<Engine>();
         let current = engine.session().folder.clone();
@@ -229,7 +244,7 @@ pub async fn choose_folder(app: AppHandle, window: WebviewWindow) -> Result<Fold
             .dialog()
             .file()
             .set_parent(&window)
-            .set_title("Elige dónde guardar")
+            .set_title(title)
             .set_directory(current)
             .blocking_pick_folder();
         let mut session = engine.session();

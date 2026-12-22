@@ -47,6 +47,8 @@ pub fn run() {
             commands::choose_folder,
             commands::current_theme,
             commands::set_theme,
+            commands::current_language,
+            commands::set_language,
             commands::update_engine,
             commands::open_folder,
         ])
