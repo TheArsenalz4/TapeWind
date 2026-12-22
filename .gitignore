@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+src-tauri/gen/schemas/
+
+# Downloaded executables (yt-dlp, FFmpeg, ffprobe, Deno)
+src-tauri/binaries/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
