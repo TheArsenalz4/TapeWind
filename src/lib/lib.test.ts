@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Analysis } from './engine.ts'
-import { defaultOption, mayNotPlay, toOptions } from './options.ts'
+import { defaultOption, EMPTY_REEL, FULL_REEL, mayNotPlay, reelRadius, toOptions } from './options.ts'
 import { errorText, folderName, formatDuration, formatSize, progressText, updateText } from './text.ts'
 
 const analysis = (videos: Analysis['videos'], audio: Analysis['audio'] = null): Analysis => ({
@@ -22,6 +22,15 @@ test('tape length follows the square root of the size, with a minimum', () => {
   )
   assert.deepEqual(videos.map((v) => v.length), [1, 0.5, 0.1])
   assert.deepEqual(audios.map((a) => a.length), [0.1, 0.3])
+})
+
+test('passing tape from one reel to the other keeps the same amount', () => {
+  assert.equal(reelRadius(0), EMPTY_REEL)
+  assert.equal(reelRadius(1), FULL_REEL)
+  const area = (amount: number) => reelRadius(amount) ** 2 - EMPTY_REEL ** 2
+  for (const done of [0.1, 0.5, 0.9]) {
+    assert.ok(Math.abs(area(0.6 * (1 - done)) + area(0.6 * done) - area(0.6)) < 1e-9)
+  }
 })
 
 test('chooses the best quality that plays everywhere', () => {

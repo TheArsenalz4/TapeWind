@@ -43,3 +43,14 @@ export function defaultOption(videos: Option[], audios: Option[]): Option | unde
 
 /** Above 1080p YouTube has no H.264, and some players do not open the rest. */
 export const mayNotPlay = (choice: Choice) => typeof choice === 'object' && choice.video > 1080
+
+/** Radius of a reel with nothing on it, and with all the tape that fits. */
+export const EMPTY_REEL = 20
+export const FULL_REEL = 50
+
+/**
+ * Radius of a reel that holds some tape, from 0 to 1. Tape covers an area, like in a real
+ * cassette, so the radius grows fast at first and slowly at the end.
+ */
+export const reelRadius = (amount: number) =>
+  Math.sqrt(EMPTY_REEL ** 2 + amount * (FULL_REEL ** 2 - EMPTY_REEL ** 2))
