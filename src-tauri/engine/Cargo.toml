@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Runs yt-dlp and understands its answers. Knows nothing about the window"
 edition = "2024"
 rust-version = "1.94"
+license = "GPL-3.0-only"
 publish = false
 
 [dependencies]
