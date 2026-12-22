@@ -11,10 +11,10 @@
     /** How much of it has passed to the right reel, from 0 to 1 */
     done: number
     spinning: boolean
-    title: string
-    subtitle: string
+    /** Short, because the tape passes just below it */
+    reading: string
   }
-  let { video, tape, done, spinning, title, subtitle }: Props = $props()
+  let { video, tape, done, spinning, reading }: Props = $props()
 
   const LEFT = 186
   const RIGHT = 486
@@ -66,10 +66,7 @@
       {@render reel(LEFT, leftRadius)}
       {@render reel(RIGHT, rightRadius)}
     </svg>
-    <div class="center">
-      <strong>{title}</strong>
-      <span>{subtitle}</span>
-    </div>
+    <strong>{reading}</strong>
   </div>
   <div class="foot"></div>
 </div>
@@ -164,23 +161,15 @@
     }
   }
 
-  .center {
+  strong {
     position: absolute;
     inset: 0;
     display: grid;
     place-content: center;
-    text-align: center;
     font-variant-numeric: tabular-nums;
-  }
-
-  .center strong {
     font-size: 1.875rem;
     font-weight: 500;
     line-height: 1.1;
-  }
-
-  .center span {
-    color: var(--ink-soft);
   }
 
   .foot {
@@ -219,12 +208,10 @@
       height: 4.75rem;
     }
 
-    .center strong {
+    strong {
       font-size: 1.25rem;
     }
 
-    /* The tape would cross the second line, and its text is also in the buttons */
-    .center span,
     .foot {
       display: none;
     }

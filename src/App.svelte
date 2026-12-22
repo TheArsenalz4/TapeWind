@@ -51,14 +51,13 @@
 
   /** The big text between the reels */
   const reading = $derived.by(() => {
-    if (!option) return { title: '', subtitle: '' }
-    const size = formatSize(option.size)
-    if (status === 'done') return { title: 'Listo', subtitle: size }
-    if (status !== 'downloading') return { title: size, subtitle: option.label }
+    if (!option) return ''
+    if (status === 'done') return 'Listo'
+    if (status !== 'downloading') return formatSize(option.size)
     if (progress?.stage === 'downloading' && progress.total === null) {
-      return { title: formatSize(progress.downloaded), subtitle: '' }
+      return formatSize(progress.downloaded)
     }
-    return { title: `${Math.floor((fraction ?? 0) * 100)} %`, subtitle: '' }
+    return `${Math.floor((fraction ?? 0) * 100)} %`
   })
 
   currentFolder().then((current) => (folder = current))
@@ -143,7 +142,7 @@
     updating = false
     // The button was in the error message, which is gone
     await tick()
-    ;(mainButton ?? linkField)?.focus()
+    ;(video ? mainButton : linkField)?.focus()
   }
 </script>
 
@@ -198,7 +197,7 @@
     tape={option?.length ?? 0}
     done={status === 'done' ? 1 : (fraction ?? 0)}
     spinning={status === 'downloading'}
-    {...reading}
+    {reading}
   />
 
   {#if video}
@@ -282,6 +281,8 @@
 
 <style>
   main {
+    /* So that nothing inside can make the whole window scroll */
+    position: relative;
     flex: 1;
     overflow: auto;
     padding: 1.5rem 2rem;
@@ -304,7 +305,7 @@
   }
 
   .top {
-    margin: 0.6rem 0;
+    margin: 1rem 0;
   }
 
   .top:has(p:not(:empty)) {
@@ -362,9 +363,9 @@
     flex-basis: 100%;
   }
 
-  /* Nothing to say: do not leave a gap */
+  /* Nothing to say: take no space, but stay there so screen readers notice changes */
   footer .messages:not(:has(.error, [role='status']:not(:empty))) {
-    display: contents;
+    position: absolute;
   }
 
   .summary {

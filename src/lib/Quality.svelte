@@ -18,6 +18,7 @@
 
 <style>
   label {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
