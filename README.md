@@ -1,8 +1,8 @@
-# Carrete
+# Tapewind
 
 A desktop app that downloads a YouTube video as MP4, in the quality you choose, or just its audio as MP3 or M4A.
 
-*Carrete* is Spanish for "reel". The interface is inspired by cassette tapes: each quality is a strip of tape, and the longer the strip, the bigger the file. During a download, the chosen strip empties and fills up again as the progress bar.
+The interface is inspired by cassette tapes: each quality is a strip of tape, and the longer the strip, the bigger the file. During a download, the chosen strip empties and fills up again as the progress bar.
 
 ## Status
 
@@ -48,8 +48,8 @@ Run these from `src-tauri`:
 
 | Command | What it does |
 |---|---|
-| `cargo test -p carrete-engine` | Test the download engine |
-| `cargo run -p carrete-engine --example analyze -- LINK` | Show the qualities of a video |
-| `cargo run -p carrete-engine --example download -- LINK 1080 FOLDER` | Download a video. Use `mp3` or `m4a` for audio, and add a number to cancel after that many seconds |
+| `cargo test -p tapewind-engine` | Test the download engine |
+| `cargo run -p tapewind-engine --example analyze -- LINK` | Show the qualities of a video |
+| `cargo run -p tapewind-engine --example download -- LINK 1080 FOLDER` | Download a video. Use `mp3` or `m4a` for audio, and add a number to cancel after that many seconds |
 
 If npm fails with a certificate error because an antivirus inspects HTTPS, set `NODE_USE_SYSTEM_CA=1`.
