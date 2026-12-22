@@ -48,6 +48,9 @@ const KNOWN: &[(&str, Error)] = &[
     ("name resolution", Error::Offline),
     ("network is unreachable", Error::Offline),
     ("failed to establish a new connection", Error::Offline),
+    // From curl, which downloads the updates on Mac
+    ("could not resolve host", Error::Offline),
+    ("failed to connect", Error::Offline),
     ("timed out", Error::Offline),
 ];
 

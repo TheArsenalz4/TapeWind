@@ -5,6 +5,7 @@ use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, SystemTime};
 use std::{fs, process, thread};
 
@@ -277,7 +278,10 @@ impl TempDir {
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        let path = folder.join(format!("{TEMP_PREFIX}{}-{now}", process::id()));
+        // The clock of macOS is not precise enough to tell apart two folders made together
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let number = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = folder.join(format!("{TEMP_PREFIX}{}-{now}-{number}", process::id()));
         // Fails if it exists, so it can never delete a folder that was already there
         fs::create_dir(&path).map_err(|error| match error.kind() {
             ErrorKind::StorageFull => Error::NoSpace,

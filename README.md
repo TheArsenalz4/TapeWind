@@ -122,7 +122,7 @@ The interface can only send a link and a choice. Rust checks that the link is a 
 
 ## Build from source
 
-You need [Node.js 24](https://nodejs.org), [Rust](https://rustup.rs) and the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the C++ workload.
+You need [Node.js 24](https://nodejs.org) and [Rust](https://rustup.rs). On Windows, also the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the C++ workload. On a Mac with Apple Silicon, the command line tools of Xcode (`xcode-select --install`).
 
 ```powershell
 git clone https://github.com/TheArsenalz4/TapeWind.git

@@ -17,8 +17,15 @@ pub struct Tools {
 impl Tools {
     /// The layout that `npm run binaries` creates.
     pub fn in_dir(dir: &Path) -> Self {
+        // The single file for Mac unpacks itself every time it starts, and macOS checks it
+        // again each time, which takes 10 seconds. In a folder that happens only once.
+        let yt_dlp = if cfg!(target_os = "macos") {
+            dir.join("yt-dlp").join("yt-dlp_macos")
+        } else {
+            dir.join(format!("yt-dlp{}", std::env::consts::EXE_SUFFIX))
+        };
         Self {
-            yt_dlp: dir.join(format!("yt-dlp{}", std::env::consts::EXE_SUFFIX)),
+            yt_dlp,
             deno: dir.join(format!("deno{}", std::env::consts::EXE_SUFFIX)),
             ffmpeg_dir: dir.join("ffmpeg"),
         }
