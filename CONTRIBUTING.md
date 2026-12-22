@@ -47,7 +47,7 @@ Pull requests are merged with rebase, so every commit has to work on its own.
 |---|---|---|
 | `npm run tauri dev` | root | Run the app and reload it as you edit |
 | `npm run tauri build -- --debug --no-bundle` | root | Build the app without an installer |
-| `npm run installer` | root | Build the installer in `src-tauri/target/release/bundle/nsis` |
+| `npm run installer` | root | Build the installer in `src-tauri/target/release/bundle`: `nsis` on Windows, `dmg` on Mac |
 | `cargo run -p tapewind-engine --example analyze -- LINK` | `src-tauri` | Show the qualities of a video |
 | `cargo run -p tapewind-engine --example download -- LINK 1080 FOLDER` | `src-tauri` | Download without the window. Use `mp3` or `m4a` for audio |
 

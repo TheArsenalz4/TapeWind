@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com), and the versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Version for Mac with Apple Silicon, from macOS 12
+
 ## [0.1.0] - 2026-12-22
 
 First version, for Windows.
