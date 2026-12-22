@@ -44,4 +44,11 @@ You need Node.js 24, Rust and, on Windows, the Visual Studio Build Tools with th
 | `npm test` | Test the scripts |
 | `npm run tauri build -- --debug --no-bundle` | Build the app without an installer |
 
+Run these from `src-tauri`:
+
+| Command | What it does |
+|---|---|
+| `cargo test -p carrete-engine` | Test the download engine |
+| `cargo run -p carrete-engine --example analyze -- LINK` | Show the qualities of a video |
+
 If npm fails with a certificate error because an antivirus inspects HTTPS, set `NODE_USE_SYSTEM_CA=1`.
