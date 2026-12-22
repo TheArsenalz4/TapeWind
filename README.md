@@ -6,9 +6,9 @@ The interface is built around a cassette. The heavier the file, the more tape on
 
 ## Status
 
-In development. It already downloads videos and audio on Windows when run from the source code. There is no installer yet. macOS comes later.
+It works on Windows. There is no published download yet, but you can build the installer from the source code. macOS comes later.
 
-## Planned features
+## Features
 
 - Paste a link and see only the qualities that video actually has, up to 4K
 - Save the video as MP4, or only the audio as MP3 or M4A
@@ -43,6 +43,7 @@ You need Node.js 24, Rust and, on Windows, the Visual Studio Build Tools with th
 | `npm run check` | Check the interface types |
 | `npm test` | Test the scripts and the interface logic |
 | `npm run tauri build -- --debug --no-bundle` | Build the app without an installer |
+| `npm run installer` | Build the Windows installer (about 110 MB) in `src-tauri/target/release/bundle/nsis`. Run `npm run binaries` first |
 
 Run these from `src-tauri`:
 
