@@ -18,7 +18,7 @@ In development. It already downloads videos and audio on Windows when run from t
 - Update the download engine from the app when YouTube changes
 - Use the whole app with the keyboard
 
-The interface is in Spanish.
+The interface is in Spanish and English.
 
 ## How it works
 
