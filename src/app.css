@@ -1,7 +1,71 @@
-body {
+:root {
+  --case: #d9e2ea;
+  --ink: #1c2550;
+  --tape: #5a2f1e;
+  --tape-idle: #b79f93;
+  --label: #f2b92b;
+  --white: #ffffff;
+
+  color: var(--ink);
+  background: var(--case);
+  font: 400 1rem/1.4 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+body,
+h1,
+h2,
+h3,
+p {
   margin: 0;
-  padding: 2rem;
-  background: #d9e2ea;
-  color: #1c2550;
-  font-family: system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 0.5rem 0.9rem;
+}
+
+input {
+  background: var(--white);
+}
+
+button {
+  background: transparent;
+  cursor: pointer;
+}
+
+button.main {
+  background: var(--label);
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
