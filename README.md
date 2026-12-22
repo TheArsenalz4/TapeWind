@@ -50,5 +50,6 @@ Run these from `src-tauri`:
 |---|---|
 | `cargo test -p carrete-engine` | Test the download engine |
 | `cargo run -p carrete-engine --example analyze -- LINK` | Show the qualities of a video |
+| `cargo run -p carrete-engine --example download -- LINK 1080 FOLDER` | Download a video. Use `mp3` or `m4a` for audio, and add a number to cancel after that many seconds |
 
 If npm fails with a certificate error because an antivirus inspects HTTPS, set `NODE_USE_SYSTEM_CA=1`.
