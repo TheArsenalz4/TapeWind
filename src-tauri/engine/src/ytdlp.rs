@@ -2,6 +2,10 @@ use crate::{Analysis, Error, VideoId};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+/// Without this, Windows opens a black console window for each program.
+#[cfg(windows)]
+pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 /// Where the programs are.
 #[derive(Debug, Clone)]
 pub struct Tools {
@@ -21,7 +25,7 @@ impl Tools {
     }
 
     /// yt-dlp with the options every run needs.
-    fn command(&self) -> Command {
+    pub(crate) fn command(&self) -> Command {
         let mut command = Command::new(&self.yt_dlp);
         command
             .args(["--ignore-config", "--no-playlist", "--windows-filenames"])
@@ -35,7 +39,6 @@ impl Tools {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
             command.creation_flags(CREATE_NO_WINDOW);
             // Trust the certificates of Windows instead of the list inside yt-dlp. Some
             // antivirus programs inspect HTTPS with their own. Verification stays on.

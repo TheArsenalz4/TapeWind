@@ -4,9 +4,11 @@
 mod error;
 mod formats;
 mod link;
+mod process;
 mod ytdlp;
 
 pub use error::Error;
 pub use formats::{Analysis, AudioOption, VideoOption};
 pub use link::VideoId;
+pub use process::CancelToken;
 pub use ytdlp::{Tools, analyze};
