@@ -14,8 +14,10 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 const OUT_DIR = fileURLToPath(new URL('../src-tauri/binaries/', import.meta.url))
 const GITHUB = 'https://github.com'
+const FFMPEG_MAC = 'https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1'
 
-// files: which files of the zip to keep, and where to put them.
+// files: which files of the zip to keep, and where to put them. With keepFolders they stay in
+// their folders, instead of all together.
 // To update a tool, change its url and sha256 together, using the checksum its authors publish.
 const SOURCES = {
   'win32-x64': [
@@ -44,6 +46,39 @@ const SOURCES = {
         { match: /^[^/]+\/bin\/(ffmpeg\.exe|ffprobe\.exe|[^/]+\.dll)$/, to: 'ffmpeg' },
         { match: /^[^/]+\/LICENSE(\.txt)?$/, to: 'ffmpeg' },
       ],
+    },
+  ],
+  'darwin-arm64': [
+    {
+      // In a folder and not as a single file, which takes 10 seconds to start each time
+      name: 'yt-dlp',
+      version: '2026.12.12',
+      url: `${GITHUB}/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_macos.zip`,
+      sha256: '29148ce37b511c90c7df1972b0c42746b20eef22dfc307224a1364ca3b5e1991',
+      files: [{ match: /^(yt-dlp_macos$|_internal\/)/, to: 'yt-dlp', keepFolders: true }],
+    },
+    {
+      name: 'Deno',
+      version: '2.9.10',
+      url: `${GITHUB}/denoland/deno/releases/download/v2.9.10/deno-aarch64-apple-darwin.zip`,
+      sha256: 'ca251cc3a3e5372d6e3e45fe897f618b85b810996d23397d5c07c2581e7d0b85',
+      files: [{ match: /^deno$/, to: '' }],
+    },
+    // FFmpeg does not publish programs for Mac, and the builds of yt-dlp do not include it.
+    // These are signed by their author with an Apple certificate, and work since macOS 12.
+    {
+      name: 'FFmpeg',
+      version: '9.1',
+      url: `${FFMPEG_MAC}/ffmpeg.zip`,
+      sha256: '1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1',
+      files: [{ match: /^ffmpeg$/, to: 'ffmpeg' }],
+    },
+    {
+      name: 'FFprobe',
+      version: '9.1',
+      url: `${FFMPEG_MAC}/ffprobe.zip`,
+      sha256: '6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd',
+      files: [{ match: /^ffprobe$/, to: 'ffmpeg' }],
     },
   ],
 }
@@ -105,12 +140,14 @@ async function install(source, outDir, tmpDir) {
   } else {
     const root = path.join(work, 'files')
     await unzip(downloaded, root)
-    const entries = await readdir(root, { recursive: true })
+    const entries = (await readdir(root, { recursive: true, withFileTypes: true }))
+      .filter((entry) => !entry.isDirectory())
+      .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)))
     for (const rule of source.files) {
       const found = entries.filter((entry) => rule.match.test(entry.replaceAll('\\', '/')))
       if (!found.length) throw new Error(`el archivo descargado no trae lo esperado (${rule.match})`)
       for (const entry of found) {
-        copies.push([path.join(root, entry), path.join(rule.to, path.basename(entry))])
+        copies.push([path.join(root, entry), path.join(rule.to, rule.keepFolders ? entry : path.basename(entry))])
       }
     }
   }
