@@ -13,6 +13,8 @@ pub enum Error {
     Offline,
     /// YouTube refused, usually because yt-dlp is out of date
     Rejected,
+    NoSpace,
+    Cancelled,
     Unexpected {
         detail: String,
     },
@@ -21,6 +23,8 @@ pub enum Error {
 /// Texts yt-dlp uses for each problem, in lowercase. Order matters: the first match wins,
 /// because messages often start with a general "video unavailable".
 const KNOWN: &[(&str, Error)] = &[
+    ("no space left", Error::NoSpace),
+    ("not enough space", Error::NoSpace),
     ("private video", Error::Private),
     ("video is private", Error::Private),
     ("confirm your age", Error::AgeRestricted),
@@ -108,6 +112,10 @@ mod tests {
             (
                 "ERROR: [youtube] x: Sign in to confirm you’re not a bot.",
                 Error::Rejected,
+            ),
+            (
+                "ERROR: unable to write data: [Errno 28] No space left on device",
+                Error::NoSpace,
             ),
             (
                 "ERROR: unable to download video data: HTTP Error 403: Forbidden",

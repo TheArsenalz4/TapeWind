@@ -42,11 +42,16 @@ impl VideoId {
             _ => return None,
         };
 
+        Self::new(&id)
+    }
+
+    /// Checks that the text has the shape of a video ID.
+    pub(crate) fn new(id: &str) -> Option<Self> {
         let valid = id.len() == 11
             && id
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
-        valid.then_some(Self(id))
+        valid.then(|| Self(id.to_owned()))
     }
 
     pub fn as_str(&self) -> &str {

@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 
 /// H.264 plays almost everywhere, so it wins up to this quality. Above it, YouTube has no H.264.
-const MAX_H264_QUALITY: u32 = 1080;
+pub(crate) const MAX_H264_QUALITY: u32 = 1080;
 const MP3_BITS_PER_SECOND: f64 = 192_000.0;
 
 /// What the interface needs to show about a video.
