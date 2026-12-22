@@ -356,7 +356,7 @@
   }
 
   .note {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
   }
 
   footer {
