@@ -38,8 +38,10 @@ You need Node.js 24, Rust and, on Windows, the Visual Studio Build Tools with th
 | Command | What it does |
 |---|---|
 | `npm install` | Install the interface packages |
+| `npm run binaries` | Download yt-dlp, Deno and FFmpeg (about 150 MB) and verify their checksums |
 | `npm run tauri dev` | Run the app and reload it as you edit |
 | `npm run check` | Check the interface types |
+| `npm test` | Test the scripts |
 | `npm run tauri build -- --debug --no-bundle` | Build the app without an installer |
 
 If npm fails with a certificate error because an antivirus inspects HTTPS, set `NODE_USE_SYSTEM_CA=1`.
