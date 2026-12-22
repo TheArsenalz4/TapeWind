@@ -6,7 +6,7 @@ A desktop app that downloads a YouTube video as MP4, in the quality you choose, 
 
 ## Status
 
-In development. There is no usable version yet. Windows comes first, then macOS.
+In development. It already downloads videos and audio on Windows when run from the source code. There is no installer yet. macOS comes later.
 
 ## Planned features
 
@@ -41,7 +41,7 @@ You need Node.js 24, Rust and, on Windows, the Visual Studio Build Tools with th
 | `npm run binaries` | Download yt-dlp, Deno and FFmpeg (about 150 MB) and verify their checksums |
 | `npm run tauri dev` | Run the app and reload it as you edit |
 | `npm run check` | Check the interface types |
-| `npm test` | Test the scripts |
+| `npm test` | Test the scripts and the interface logic |
 | `npm run tauri build -- --debug --no-bundle` | Build the app without an installer |
 
 Run these from `src-tauri`:

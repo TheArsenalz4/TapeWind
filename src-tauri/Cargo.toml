@@ -13,9 +13,9 @@ publish = false
 name = "carrete_lib"
 
 [build-dependencies]
-tauri-build = "2.8.1"
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 carrete-engine = { path = "engine" }
-tauri = "2.13.1"
+tauri = { version = "2.13.1", features = [] }
 tauri-plugin-opener = "2"
