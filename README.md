@@ -30,3 +30,16 @@ The interface never runs programs itself. It calls a small set of Rust commands,
 | Interface | Svelte 5, TypeScript and Vite |
 | Downloads | yt-dlp, with Deno for YouTube's JavaScript |
 | Merging and converting | FFmpeg |
+
+## Development
+
+You need Node.js 24, Rust and, on Windows, the Visual Studio Build Tools with the C++ workload.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install the interface packages |
+| `npm run tauri dev` | Run the app and reload it as you edit |
+| `npm run check` | Check the interface types |
+| `npm run tauri build -- --debug --no-bundle` | Build the app without an installer |
+
+If npm fails with a certificate error because an antivirus inspects HTTPS, set `NODE_USE_SYSTEM_CA=1`.
