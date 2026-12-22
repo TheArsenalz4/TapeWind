@@ -1,7 +1,7 @@
 //! What the interface can ask for. It never sends paths or yt-dlp options, only
 //! a link and a choice, so it cannot run anything else.
 
-use crate::settings::Settings;
+use crate::settings::{Settings, Theme};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -82,6 +82,10 @@ impl Engine {
         let path = session.folder.clone();
         let name = (path != self.downloads).then(|| display_name(&path));
         Folder { name, path }
+    }
+
+    pub fn theme(&self) -> Theme {
+        self.session().settings.theme
     }
 
     fn cancel(&self) {
@@ -191,6 +195,28 @@ pub fn cancel(engine: State<'_, Engine>) {
 #[tauri::command]
 pub fn current_folder(engine: State<'_, Engine>) -> Folder {
     engine.folder(&engine.session())
+}
+
+/// Changes the title bar and what the interface sees as the theme of the system,
+/// so its colors only need to follow `prefers-color-scheme`.
+pub fn apply_theme(app: &AppHandle, theme: Theme) {
+    app.set_theme(match theme {
+        Theme::System => None,
+        Theme::Light => Some(tauri::Theme::Light),
+        Theme::Dark => Some(tauri::Theme::Dark),
+    });
+}
+
+#[tauri::command]
+pub fn current_theme(engine: State<'_, Engine>) -> Theme {
+    engine.theme()
+}
+
+#[tauri::command]
+pub fn set_theme(theme: Theme, app: AppHandle, engine: State<'_, Engine>) {
+    apply_theme(&app, theme);
+    let mut session = engine.session();
+    engine.change_settings(&mut session, |settings| settings.theme = theme);
 }
 
 /// Shows the folder dialog of the system. Closing it without choosing changes nothing.

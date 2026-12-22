@@ -2,12 +2,24 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
+/// The colors of the app.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Theme {
+    /// The one of the system, also when it changes
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
 /// What the app remembers between runs.
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     /// Where to save. `None` is the Downloads folder of the system
     pub folder: Option<PathBuf>,
+    pub theme: Theme,
     /// Temp folder of the download in progress. If it is here at startup, the app did
     /// not get to delete it
     pub temp_folder: Option<PathBuf>,

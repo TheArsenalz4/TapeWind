@@ -30,11 +30,13 @@ pub fn run() {
                 // The bundled one also works, it just cannot be updated
                 Err(error) => eprintln!("could not copy yt-dlp: {error}"),
             }
-            app.manage(Engine::new(
+            let engine = Engine::new(
                 tools,
                 data.join("settings.json"),
                 app.path().download_dir()?,
-            ));
+            );
+            commands::apply_theme(app.handle(), engine.theme());
+            app.manage(engine);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -43,6 +45,8 @@ pub fn run() {
             commands::cancel,
             commands::current_folder,
             commands::choose_folder,
+            commands::current_theme,
+            commands::set_theme,
             commands::update_engine,
             commands::open_folder,
         ])
