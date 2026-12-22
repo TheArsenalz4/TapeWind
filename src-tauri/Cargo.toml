@@ -1,3 +1,6 @@
+[workspace]
+members = ["engine"]
+
 [package]
 name = "carrete"
 version = "0.1.0"
