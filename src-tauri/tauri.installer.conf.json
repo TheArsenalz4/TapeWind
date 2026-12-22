@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "targets": ["nsis"],
+    "publisher": "TheArsenalz4",
+    "shortDescription": "Download a YouTube video or just its audio",
+    "resources": {
+      "binaries/": "binaries/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Spanish", "English"],
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

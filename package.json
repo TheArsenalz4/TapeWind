@@ -10,7 +10,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "tauri": "tauri",
     "binaries": "node scripts/fetch-binaries.mjs",
-    "test": "node --test scripts/*.test.mjs src/lib/*.test.ts"
+    "test": "node --test scripts/*.test.mjs src/lib/*.test.ts",
+    "installer": "tauri build --config src-tauri/tauri.installer.conf.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
