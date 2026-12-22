@@ -3,7 +3,8 @@ mod settings;
 
 use commands::Engine;
 use std::path::Path;
-use tapewind_engine::{Tools, install_yt_dlp};
+use std::thread;
+use tapewind_engine::{Tools, install_yt_dlp, warm_up};
 use tauri::{Manager, RunEvent};
 
 pub fn run() {
@@ -29,6 +30,10 @@ pub fn run() {
                 Ok(copy) => tools.yt_dlp = copy,
                 // The bundled one also works, it just cannot be updated
                 Err(error) => eprintln!("could not copy yt-dlp: {error}"),
+            }
+            if cfg!(target_os = "macos") {
+                let tools = tools.clone();
+                thread::spawn(move || warm_up(&tools));
             }
             let engine = Engine::new(
                 tools,
