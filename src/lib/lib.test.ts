@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Analysis } from './engine.ts'
 import { defaultOption, mayNotPlay, toOptions } from './options.ts'
-import { errorText, formatDuration, formatSize, progressText } from './text.ts'
+import { errorText, folderName, formatDuration, formatSize, progressText, updateText } from './text.ts'
 
 const analysis = (videos: Analysis['videos'], audio: Analysis['audio'] = null): Analysis => ({
   id: 'x',
@@ -62,6 +62,13 @@ test('describes the progress', () => {
     'Descargando, 0,5 de 1,5 GB',
   )
   assert.equal(progressText({ stage: 'converting' }), 'Convirtiendo a MP3')
+})
+
+test('names the folder and the update', () => {
+  assert.equal(folderName({ name: null, path: 'C:\\Users\\x\\Downloads' }), 'Descargas')
+  assert.equal(folderName({ name: 'Música', path: 'D:\\Música' }), 'Música')
+  assert.match(updateText({ version: '2026.12.12', updated: true }), /actualizado.*2026\.12\.12/)
+  assert.match(updateText({ version: '2026.12.12', updated: false }), /ya está al día/)
 })
 
 test('says nothing after cancelling', () => {

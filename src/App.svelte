@@ -3,18 +3,22 @@
   import {
     analyze,
     cancel,
+    chooseFolder,
+    currentFolder,
     download,
     openFolder,
     toEngineError,
+    updateEngine,
     type Analysis,
     type EngineError,
+    type Folder,
     type Progress,
     type Saved,
   } from './lib/engine'
   import { defaultOption, mayNotPlay, toOptions } from './lib/options'
   import Reel from './lib/Reel.svelte'
   import Tape from './lib/Tape.svelte'
-  import { errorText, formatDuration, progressText } from './lib/text'
+  import { errorText, folderName, formatDuration, progressText, updateText } from './lib/text'
 
   let link = $state('')
   let status = $state<'idle' | 'searching' | 'ready' | 'downloading' | 'done'>('idle')
@@ -24,6 +28,10 @@
   let saved = $state.raw<Saved | null>(null)
   let error = $state.raw<EngineError | null>(null)
   let cancelling = $state(false)
+  let folder = $state.raw<Folder | null>(null)
+  let updating = $state(false)
+  /** The result of the last update */
+  let notice = $state('')
 
   let mainButton = $state<HTMLButtonElement>()
   let cancelButton = $state<HTMLButtonElement>()
@@ -31,7 +39,7 @@
 
   const options = $derived(video ? toOptions(video) : { videos: [], audios: [] })
   const option = $derived([...options.videos, ...options.audios].find(({ id }) => id === selected))
-  const busy = $derived(status === 'searching' || status === 'downloading')
+  const busy = $derived(status === 'searching' || status === 'downloading' || updating)
 
   const fraction = $derived.by(() => {
     if (status !== 'downloading') return null
@@ -40,11 +48,14 @@
     return progress.total ? progress.downloaded / progress.total : 0
   })
 
+  currentFolder().then((current) => (folder = current))
+
   async function search(event?: Event) {
     event?.preventDefault()
     if (busy) return
     status = 'searching'
     error = null
+    notice = ''
     saved = null
     video = null
     try {
@@ -69,6 +80,7 @@
     status = 'downloading'
     progress = null
     error = null
+    notice = ''
     saved = null
     cancelling = false
     // The button that had the focus disappears, so the keyboard continues on its replacement
@@ -92,12 +104,30 @@
     cancel()
   }
 
-  async function showFolder() {
+  async function attempt(action: () => Promise<void>) {
+    error = null
     try {
-      await openFolder()
+      await action()
     } catch (cause) {
       error = toEngineError(cause)
     }
+  }
+
+  const changeFolder = () =>
+    attempt(async () => {
+      folder = await chooseFolder()
+      // "Saved in" refers to the previous folder
+      if (status === 'done') status = 'ready'
+    })
+
+  async function update() {
+    if (busy) return
+    updating = true
+    notice = ''
+    await attempt(async () => {
+      notice = updateText(await updateEngine())
+    })
+    updating = false
   }
 </script>
 
@@ -105,6 +135,7 @@
   <header>
     <Reel spinning={status === 'downloading'} />
     <h1>Carrete</h1>
+    <button type="button" class="quiet" onclick={update} disabled={busy}>Actualizar motor</button>
   </header>
 
   <form onsubmit={search}>
@@ -127,7 +158,7 @@
   </form>
 
   <p class="status" role="status">
-    {#if status === 'searching'}Buscando el video{/if}
+    {#if status === 'searching'}Buscando el video{:else if updating}Actualizando el motor{:else}{notice}{/if}
   </p>
 
   {#if video}
@@ -173,14 +204,19 @@
           Cancelar
         </button>
       {:else}
-        <!-- Once saved, the message below says it -->
-        <p>{status === 'done' ? '' : 'Se guarda en Descargas'}</p>
+        <p>
+          <!-- Once saved, the message below says it -->
+          {#if status !== 'done'}<span title={folder?.path}>Se guarda en {folderName(folder)}</span>{/if}
+          <button type="button" class="quiet" onclick={changeFolder} disabled={busy}>
+            Cambiar carpeta
+          </button>
+        </p>
         <button
           type="button"
           class="main"
           bind:this={mainButton}
           onclick={start}
-          disabled={!option}
+          disabled={!option || busy}
         >
           Descargar {option?.label ?? ''}
         </button>
@@ -190,15 +226,22 @@
 
   <div role="status" class="result">
     {#if status === 'done' && saved}
-      <p>{saved.alreadyExisted ? 'Ese archivo ya estaba en Descargas' : 'Guardado en Descargas'}</p>
-      <button type="button" bind:this={folderButton} onclick={showFolder}>Abrir carpeta</button>
+      <p title={saved.path}>
+        {saved.alreadyExisted ? 'Ese archivo ya estaba en' : 'Guardado en'}
+        {folderName(folder)}
+      </p>
+      <button type="button" bind:this={folderButton} onclick={() => attempt(openFolder)}>
+        Abrir carpeta
+      </button>
     {/if}
   </div>
 
   <div role="alert">
     {#if error && errorText(error)}
       <p class="error">{errorText(error)}</p>
-      {#if error.kind === 'unexpected'}
+      {#if error.kind === 'rejected'}
+        <button type="button" onclick={update} disabled={busy}>Actualizar motor</button>
+      {:else if error.kind === 'unexpected'}
         <details>
           <summary>Ver detalle</summary>
           <pre>{error.detail}</pre>
@@ -221,6 +264,14 @@
     margin-bottom: 1.25rem;
   }
 
+  header button {
+    margin-left: auto;
+  }
+
+  [role='alert'] button {
+    margin-top: 0.75rem;
+  }
+
   .field {
     display: flex;
     gap: 0.5rem;
@@ -232,9 +283,8 @@
     min-width: 0;
   }
 
-  .status:empty,
-  .result:empty {
-    margin: 0;
+  .status {
+    margin-top: 0.6rem;
   }
 
   .video {

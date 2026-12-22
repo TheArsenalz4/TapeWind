@@ -1,4 +1,4 @@
-import type { EngineError, Progress } from './engine.ts'
+import type { EngineError, Folder, Progress, Update } from './engine.ts'
 
 const number = (value: number, decimals: number) =>
   value.toLocaleString('es', { maximumFractionDigits: decimals })
@@ -30,6 +30,11 @@ export function progressText(progress: Progress | null): string {
   return `Descargando, ${done} de ${size} ${unit}`
 }
 
+export const folderName = (folder: Folder | null) => folder?.name ?? 'Descargas'
+
+export const updateText = ({ version, updated }: Update) =>
+  updated ? `Motor actualizado a la versión ${version}` : `El motor ya está al día, versión ${version}`
+
 const ERRORS: Record<Exclude<EngineError['kind'], 'cancelled'>, string> = {
   invalidLink: 'Ese link no es de un video de YouTube. Revísalo y pégalo de nuevo',
   private: 'Este video es privado. Prueba con otro link',
@@ -41,6 +46,7 @@ const ERRORS: Record<Exclude<EngineError['kind'], 'cancelled'>, string> = {
   offline: 'No hay conexión. Revisa tu internet y vuelve a intentar',
   rejected: 'YouTube rechazó la descarga. Actualiza el motor y vuelve a intentar',
   noSpace: 'No queda espacio en esta carpeta. Elige otra o libera espacio',
+  cannotWrite: 'No se puede guardar en esta carpeta. Elige otra',
   unexpected: 'Algo falló y no sabemos qué fue. Vuelve a intentar',
 }
 

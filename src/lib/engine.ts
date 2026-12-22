@@ -28,6 +28,17 @@ export interface Saved {
   alreadyExisted: boolean
 }
 
+/** The name is null for the Downloads folder of the system. */
+export interface Folder {
+  name: string | null
+  path: string
+}
+
+export interface Update {
+  version: string
+  updated: boolean
+}
+
 export type EngineError =
   | {
       kind:
@@ -40,6 +51,7 @@ export type EngineError =
         | 'offline'
         | 'rejected'
         | 'noSpace'
+        | 'cannotWrite'
         | 'cancelled'
     }
   | { kind: 'unexpected'; detail: string }
@@ -50,6 +62,13 @@ export const download = (choice: Choice, onProgress: (progress: Progress) => voi
   invoke<Saved>('download', { choice, onProgress: new Channel<Progress>(onProgress) })
 
 export const cancel = () => invoke<void>('cancel')
+
+export const currentFolder = () => invoke<Folder>('current_folder')
+
+/** Shows the dialog of the system. Returns the same folder if it was closed. */
+export const chooseFolder = () => invoke<Folder>('choose_folder')
+
+export const updateEngine = () => invoke<Update>('update_engine')
 
 export const openFolder = () => invoke<void>('open_folder')
 

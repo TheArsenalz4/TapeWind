@@ -60,6 +60,13 @@ button.main {
   font-weight: 500;
 }
 
+button.quiet {
+  border: 0;
+  padding: 0.25rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: default;
