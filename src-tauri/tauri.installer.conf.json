@@ -5,7 +5,10 @@
     "publisher": "TheArsenalz4",
     "shortDescription": "Download a YouTube video or just its audio",
     "resources": {
-      "binaries/": "binaries/"
+      "binaries/": "binaries/",
+      "../LICENSE": "LICENSE.txt",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "target/THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt"
     },
     "windows": {
       "nsis": {
