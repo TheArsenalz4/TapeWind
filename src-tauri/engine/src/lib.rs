@@ -8,7 +8,7 @@ mod link;
 mod process;
 mod ytdlp;
 
-pub use download::{Choice, Progress, Saved, download};
+pub use download::{Choice, Progress, Saved, TempDir, download};
 pub use error::Error;
 pub use formats::{Analysis, AudioOption, VideoOption};
 pub use link::VideoId;

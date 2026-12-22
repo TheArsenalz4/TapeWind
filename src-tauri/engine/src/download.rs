@@ -2,6 +2,7 @@ use crate::process::{Line, Outcome, run};
 use crate::{Analysis, CancelToken, Error, Tools, VideoId};
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime};
@@ -43,19 +44,19 @@ pub struct Saved {
 }
 
 /// Downloads what was chosen into `folder`. Blocks until it finishes, fails or is cancelled.
-/// Partial files never stay behind.
+/// Partial files go to `temp`, which is deleted at the end in every case.
 pub fn download(
     tools: &Tools,
     analysis: &Analysis,
     choice: Choice,
     folder: &Path,
+    temp: TempDir,
     cancel: &CancelToken,
     mut on_progress: impl FnMut(Progress),
 ) -> Result<Saved, Error> {
     let plan = Plan::new(analysis, choice)?;
     let video = VideoId::new(&analysis.id)
         .ok_or_else(|| Error::unexpected(format!("invalid video ID: {}", analysis.id)))?;
-    let temp = TempDir::new_in(folder)?;
 
     let mut command = tools.command();
     plan.add_options(&mut command, folder, &temp.0);
@@ -264,20 +265,42 @@ impl Tracker {
     }
 }
 
+const TEMP_PREFIX: &str = ".carrete-";
+
 /// A new folder that is deleted with everything inside when it goes out of scope.
-struct TempDir(PathBuf);
+#[derive(Debug)]
+pub struct TempDir(PathBuf);
 
 impl TempDir {
-    fn new_in(folder: &Path) -> Result<Self, Error> {
+    pub fn new_in(folder: &Path) -> Result<Self, Error> {
         let now = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        let path = folder.join(format!(".carrete-{}-{now}", process::id()));
+        let path = folder.join(format!("{TEMP_PREFIX}{}-{now}", process::id()));
         // Fails if it exists, so it can never delete a folder that was already there
-        fs::create_dir(&path)
-            .map_err(|error| Error::unexpected(format!("{}: {error}", path.display())))?;
+        fs::create_dir(&path).map_err(|error| match error.kind() {
+            ErrorKind::StorageFull => Error::NoSpace,
+            _ => Error::CannotWrite,
+        })?;
         Ok(Self(path))
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
+    /// Takes charge of a folder left by a run that ended suddenly, to delete it.
+    /// Returns `None` if it does not look like one of ours.
+    pub fn leftover(path: PathBuf) -> Option<Self> {
+        let ours = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with(TEMP_PREFIX));
+        // symlink_metadata, so a link to another folder does not count as a folder
+        let is_folder = fs::symlink_metadata(&path).is_ok_and(|data| data.is_dir());
+        // Not then_some: it would create the value even when false, and dropping it deletes
+        (ours && is_folder).then(|| Self(path))
     }
 }
 
@@ -286,7 +309,7 @@ impl Drop for TempDir {
         // Windows, or an antivirus, can hold a file for a moment after its process ends
         for _ in 0..30 {
             match fs::remove_dir_all(&self.0) {
-                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                Err(error) if error.kind() != ErrorKind::NotFound => {
                     thread::sleep(Duration::from_millis(100));
                 }
                 _ => return,
@@ -349,6 +372,26 @@ mod tests {
             seen,
             [(0, 110), (60, 110), (100, 110), (105, 110), (112, 112)]
         );
+    }
+
+    #[test]
+    fn deletes_leftovers_only_if_they_are_ours() {
+        let parent = TempDir::new_in(&std::env::temp_dir()).unwrap();
+        let ours = parent.0.join(".carrete-1-2");
+        let other = parent.0.join("Fotos");
+        fs::create_dir_all(ours.join("inside")).unwrap();
+        fs::create_dir(&other).unwrap();
+        for path in [&ours, &other, &parent.0.join(".carrete-missing")] {
+            drop(TempDir::leftover(path.clone()));
+        }
+        assert!(!ours.exists());
+        assert!(other.exists());
+    }
+
+    #[test]
+    fn explains_when_the_folder_is_gone() {
+        let missing = std::env::temp_dir().join("carrete-does-not-exist");
+        assert_eq!(TempDir::new_in(&missing).unwrap_err(), Error::CannotWrite);
     }
 
     #[test]

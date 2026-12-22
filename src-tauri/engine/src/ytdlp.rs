@@ -26,15 +26,21 @@ impl Tools {
 
     /// yt-dlp with the options every run needs.
     pub(crate) fn command(&self) -> Command {
-        let mut command = Command::new(&self.yt_dlp);
+        let mut command = self.bare_command();
         command
-            .args(["--ignore-config", "--no-playlist", "--windows-filenames"])
+            .args(["--no-playlist", "--windows-filenames"])
             .args(["--encoding", "utf-8"])
             .arg("--js-runtimes")
             .arg(format!("deno:{}", self.deno.display()))
             .arg("--ffmpeg-location")
-            .arg(&self.ffmpeg_dir)
-            .stdin(Stdio::null());
+            .arg(&self.ffmpeg_dir);
+        command
+    }
+
+    /// yt-dlp with only what it needs to start and use the network.
+    pub(crate) fn bare_command(&self) -> Command {
+        let mut command = Command::new(&self.yt_dlp);
+        command.arg("--ignore-config").stdin(Stdio::null());
 
         #[cfg(windows)]
         {

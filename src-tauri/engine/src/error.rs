@@ -14,6 +14,8 @@ pub enum Error {
     /// YouTube refused, usually because yt-dlp is out of date
     Rejected,
     NoSpace,
+    /// The folder is gone or is protected
+    CannotWrite,
     Cancelled,
     Unexpected {
         detail: String,
@@ -38,6 +40,7 @@ const KNOWN: &[(&str, Error)] = &[
     ("video unavailable", Error::Unavailable),
     ("video is unavailable", Error::Unavailable),
     ("video is not available", Error::Unavailable),
+    ("recording is not available", Error::Unavailable),
     ("no longer available", Error::Unavailable),
     ("has been removed", Error::Unavailable),
     ("getaddrinfo failed", Error::Offline),
@@ -112,6 +115,10 @@ mod tests {
             (
                 "ERROR: [youtube] x: Sign in to confirm you’re not a bot.",
                 Error::Rejected,
+            ),
+            (
+                "ERROR: [youtube] jfKfPfyJRdk: This live stream recording is not available.",
+                Error::Unavailable,
             ),
             (
                 "ERROR: unable to write data: [Errno 28] No space left on device",

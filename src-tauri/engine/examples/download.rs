@@ -1,7 +1,9 @@
 //! Try a download from a terminal. FOLDER must exist. The last value cancels after some seconds:
 //! cargo run -p carrete-engine --example download -- LINK 1080|mp3|m4a FOLDER [SECONDS]
 
-use carrete_engine::{CancelToken, Choice, Error, Progress, Tools, VideoId, analyze, download};
+use carrete_engine::{
+    CancelToken, Choice, Error, Progress, TempDir, Tools, VideoId, analyze, download,
+};
 use std::path::Path;
 use std::thread;
 use std::time::Duration;
@@ -32,29 +34,24 @@ fn main() -> Result<(), Error> {
         });
     }
 
+    let folder = Path::new(folder);
+    let temp = TempDir::new_in(folder)?;
     let mut last = None;
-    let saved = download(
-        &tools,
-        &info,
-        choice,
-        Path::new(folder),
-        &cancel,
-        |progress| {
-            let text = match progress {
-                Progress::Downloading {
-                    downloaded,
-                    total: Some(total),
-                } => {
-                    format!("{} %", downloaded * 10 / total.max(1) * 10)
-                }
-                other => format!("{other:?}"),
-            };
-            if last.as_ref() != Some(&text) {
-                println!("{text}");
-                last = Some(text);
+    let saved = download(&tools, &info, choice, folder, temp, &cancel, |progress| {
+        let text = match progress {
+            Progress::Downloading {
+                downloaded,
+                total: Some(total),
+            } => {
+                format!("{} %", downloaded * 10 / total.max(1) * 10)
             }
-        },
-    )?;
+            other => format!("{other:?}"),
+        };
+        if last.as_ref() != Some(&text) {
+            println!("{text}");
+            last = Some(text);
+        }
+    })?;
     println!(
         "{} (already existed: {})",
         saved.path.display(),

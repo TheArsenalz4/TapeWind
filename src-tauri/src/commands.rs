@@ -1,7 +1,9 @@
 //! What the interface can ask for. It never sends paths or yt-dlp options, only
 //! a link and a choice, so it cannot run anything else.
 
-use carrete_engine::{Analysis, CancelToken, Choice, Error, Progress, Saved, Tools, VideoId};
+use carrete_engine::{
+    Analysis, CancelToken, Choice, Error, Progress, Saved, TempDir, Tools, VideoId,
+};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::thread;
@@ -75,6 +77,7 @@ pub async fn download(
     app: AppHandle,
 ) -> Result<Saved, Error> {
     let folder = app.path().download_dir().map_err(unexpected)?;
+    let temp = TempDir::new_in(&folder)?;
     let cancel = CancelToken::default();
     let analysis = {
         let engine = app.state::<Engine>();
@@ -97,6 +100,7 @@ pub async fn download(
             &analysis,
             choice,
             &folder,
+            temp,
             &cancel,
             // It only fails if the window is gone, and then nobody is looking
             |progress| drop(on_progress.send(progress)),
